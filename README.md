@@ -101,3 +101,12 @@ novelty claim.
 Before release, review the private provenance register against the exact Git
 diff, verify licenses, notices, agreements, data exclusions and claims, then
 obtain publication approval. No release automation is configured.
+
+## Source and reuse
+
+The OpenCode adapter adapts the local profile and command setup from Sidequest,
+with the owner's permission. See the
+[original Sidequest source](https://github.com/aryaanay/Sidequest/blob/59d24f7/localchat.py).
+Python, SQLite, OpenCode, Ollama and the Qwen model are external runtimes or
+dependencies. This repository distributes source only. The repository has no
+general reuse license at present.
