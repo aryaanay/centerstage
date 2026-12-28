@@ -1,7 +1,9 @@
-# Local dispatcher | Windows x64 preview
+# Relaybench | Windows x64 preview
 
 Python 3.13 standard library. Use disposable synthetic prompts only. No hosted fallback.
-Run from this folder in normal Windows PowerShell. A restricted shell may time out.
+Double-click **Open Relaybench.cmd** to open the Phase 0 console and see your
+saved tasks. The desktop dashboard is a later milestone.
+Run the commands below from this folder in normal Windows PowerShell. A restricted shell may time out.
 The current machine already has the pinned files. For another machine, use the
 [OpenCode release](https://github.com/anomalyco/opencode/releases/tag/v2.6.4)
 Windows x64 zip, verify its signature and extract opencode.exe to
@@ -60,7 +62,13 @@ Never use private data. No adversarial host testing or unrestricted agent tools.
 1. Complete two native runs, verify reopen and interruption, independently review
    isolation and add OS-level restrictions and defensive regression fixtures.
 2. Add priority, dependencies, explicit retries, scoped context and inline branches.
-   Evaluate routing on held-out tasks against fixed and static baselines before UI.
+   Give eligible agents a shared routing snapshot with authorized model availability,
+   capacity, quota bands and recent performance. Let agents exchange bounded,
+   structured recommendations. The scheduler filters permissions and resource
+   limits before considering those recommendations and records the final reason.
+   Redact precise account usage and project data from any provider payload unless
+   the owner authorizes that disclosure. Compare panel-assisted routing with fixed
+   and static baselines, including added latency and usage, before UI.
 3. Prototype invite-only rooms on synthetic repos. Separate accounts, signed
    identities, revocation, scoped previews, bounded acknowledgements, durable
    claims and explicit Git merge approval. Test reconnect and spoof rejection.
