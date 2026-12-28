@@ -1,7 +1,7 @@
-# My Task Desk | Windows x64 preview
+# CenterStage | Windows x64 preview
 
 Python 3.13 standard library. Use disposable synthetic prompts only. No hosted fallback.
-Double-click **Open My Task Desk.cmd** to open the Phase 0 console and see your
+Double-click **Open CenterStage.cmd** to open the Phase 0 console and see your
 saved tasks. The desktop dashboard is a later milestone.
 Run the commands below from this folder in normal Windows PowerShell. A restricted shell may time out.
 The current machine already has the pinned files. For another machine, use the
