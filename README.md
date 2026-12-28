@@ -78,8 +78,7 @@ with OpenCode session export. The first math answer was wrong ("Sixty-nine.")
 and remains marked review. An explicit multiplication expression returned
 "The result of 6 * 7 is 42." The verifier accepted that equation. The puffin
 sentence remains unchecked. A pre-launch memory rejection was requeued after
-confirming no invocation. No ambiguous run was retried. The interactive TUI
-has not been exercised. The 13 automated tests include a real worker process
+confirming no invocation. No ambiguous run was retried. See Windows verification follow-up for the interactive TUI check. The 13 automated tests include a real worker process
 exit with a mock adapter. Run python -B -m unittest from this directory.
 
 ## Design review
@@ -110,3 +109,17 @@ with the owner's permission. See the
 Python, SQLite, OpenCode, Ollama and the Qwen model are external runtimes or
 dependencies. This repository distributes source only. The repository has no
 general reuse license at present.
+
+## Windows verification follow-up
+
+The interactive command reopened the saved math session and rendered its
+verified answer in captured OpenCode terminal output. The command ran with
+stdin held open and was stopped after 18 seconds. Keyboard navigation was
+outside this check.
+
+A benign child running under the same Windows Job Object and isolated
+environment read a synthetic sibling file and connected to an unrelated
+loopback listener. The harness therefore provides process lifetime controls,
+application permissions and scoped context, with no OS file or network
+isolation. The loopback test did not attempt external network access.
+Keep the demo synthetic. Complete enforced Windows isolation before Phase 1.
