@@ -1,8 +1,8 @@
 @echo off
 setlocal
 cd /d "%~dp0" || exit /b 1
-title Relaybench - Phase 0 console
-echo Relaybench - Phase 0 console
+title My Task Desk - Phase 0 console
+echo My Task Desk - Phase 0 console
 python -B dispatch.py list
 echo.
 echo Type python -B dispatch.py --help to see available commands.
