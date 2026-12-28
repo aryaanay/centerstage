@@ -163,4 +163,3 @@ q.drain(Crash())
         events.pop()
         with self.assertRaises(ValueError):
             parse()
-

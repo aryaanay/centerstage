@@ -25,7 +25,7 @@ python -B dispatch.py open ID
 python -B dispatch.py open ID --tui
 ~~~
 
-Wait for at least 2048 MiB free before running. Low memory can fail a task.
+Wait for at least 2048 MiB free before running. Use python -B dispatch.py run --wait 900 to wait up to 15 minutes for capacity. Pending work stays queued.
 Open checks the persisted native export. The optional TUI is for viewing only.
 The dedicated Ollama server stops after each inference.
 
@@ -41,7 +41,7 @@ dispatch.py -> engine.Queue -> .local/queue.db (tasks + transitions)
 
 Restart run to quarantine interrupted assignments and drain remaining queued work.
 Check the per-task profile under .local/project/id before manually resubmitting.
-No automatic retries. Only the leading answer field is checked for the built-in
+No automatic retries. Only the leading numeric field or a supported full equation is checked for the built-in
 math task. Writing stays unchecked. Tests use mock execution.
 
 ## Threat model
@@ -70,3 +70,34 @@ Never use private data. No adversarial host testing or unrestricted agent tools.
    Prefer a small message schema until delivery and trust guarantees are tested.
    [Harness²](https://github.com/google-research/harness2) targets recursive
    harness improvement. Revisit after baselines. No external code integrated.
+
+## Phase 0 evidence and limits
+
+On Windows, three sequential native sessions survived CLI restarts and reopened
+with OpenCode session export. The first math answer was wrong ("Sixty-nine.")
+and remains marked review. An explicit multiplication expression returned
+"The result of 6 * 7 is 42." The verifier accepted that equation. The puffin
+sentence remains unchecked. A pre-launch memory rejection was requeued after
+confirming no invocation. No ambiguous run was retried. The interactive TUI
+has not been exercised. The 13 automated tests include a real worker process
+exit with a mock adapter. Run python -B -m unittest from this directory.
+
+## Design review
+
+[Albilich](https://github.com/uw-math-ai/albilich) and the
+[UW metaharness project](https://ai.math.uw.edu/projects/fall-2026/) are prior
+art. Versioned proof state and independent closure checks suggest a useful
+split here. SQLite records execution, the native export confirms identity and
+content, and a separate task-specific check evaluates the answer. Treat every
+model assertion, imported document and future peer message as untrusted.
+Keep incomplete evidence in needs_attention. Never promote model confidence
+to verified success. The worker takes one queue snapshot and serializes tasks.
+Add a queue size bound and dependency checks before multi-step work. Block
+dependents on failed prerequisites. After repeated failures, stop and record
+a different strategy. Learn only from reviewed outcomes. Preserve the Windows
+native session as the result across domains. This is a design goal, with no
+novelty claim.
+
+Before release, review the private provenance register against the exact Git
+diff, verify licenses, notices, agreements, data exclusions and claims, then
+obtain publication approval. No release automation is configured.
