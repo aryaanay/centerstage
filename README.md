@@ -89,6 +89,21 @@ sentence remains unchecked. A pre-launch memory rejection was requeued after
 confirming no invocation. No ambiguous run was retried. See Windows verification follow-up for the interactive TUI check. The 13 automated tests include a real worker process
 exit with a mock adapter. Run python -B -m unittest from this directory.
 
+## Windows download and product page
+
+After Phase 0 passes, package the desktop app for Windows x64 and publish a
+download under GitHub Releases. Bundle Python or freeze the application so
+users can launch it from Explorer without installing Python or using a
+terminal. Guide users through approved model and runtime setup in the app.
+Verify the download on clean Windows with no Python on PATH. Check first
+launch, local dispatch, native session reopen, uninstall, and bundled notices
+before release.
+
+Add a product page later with a download link, screenshots, Windows
+requirements, and a short explanation of how local data is handled. The page
+can present the app without introducing hosted inference or an account
+requirement.
+
 ## Design review
 
 [Albilich](https://github.com/uw-math-ai/albilich) and the
