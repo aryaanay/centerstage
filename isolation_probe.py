@@ -148,6 +148,8 @@ def main():
         sibling.write_text("synthetic")
         work = root / "profile"
         work.mkdir()
+        runtime = root / "runtime"
+        runtime.mkdir()
         listener.bind(("127.0.0.1", 0))
         listener.listen()
         listener.settimeout(3)
@@ -169,10 +171,11 @@ def main():
             text = c.c_wchar_p()
             checked(c.windll.advapi32.ConvertSidToStringSidW(sid, c.byref(text)))
             try:
-                grant = "*" + text.value + ":(OI)(CI)M"
-                subprocess.run([str(Path(os.environ["SystemRoot"]) / "System32/icacls.exe"),
-                                str(work), "/grant", grant], check=True,
-                               stdout=subprocess.DEVNULL, timeout=10)
+                for directory, rights in ((work, "M"), (runtime, "RX")):
+                    grant = "*" + text.value + ":(OI)(CI)" + rights
+                    subprocess.run([str(Path(os.environ["SystemRoot"]) / "System32/icacls.exe"),
+                                    str(directory), "/grant", grant], check=True,
+                                   stdout=subprocess.DEVNULL, timeout=10)
             finally:
                 K.LocalFree(text)
             # Stage an isolated interpreter for this test only.
@@ -183,13 +186,26 @@ def main():
                          "vcruntime140_1.dll", "DLLs/unicodedata.pyd", "DLLs/_socket.pyd", "DLLs/select.pyd",
                          "DLLs/_overlapped.pyd", "DLLs/_queue.pyd"):
                 if (base / file).is_file():
-                    shutil.copyfile(base / file, work / Path(file).name)
-            with zipfile.ZipFile(work / "python313.zip", "w") as archive:
+                    shutil.copyfile(base / file, runtime / Path(file).name)
+            with zipfile.ZipFile(runtime / "python313.zip", "w") as archive:
                 for file in (base / "Lib").rglob("*.py"):
                     relative = file.relative_to(base / "Lib")
                     if relative.parts[0] not in ("site-packages", "test", "idlelib"):
                         archive.write(file, relative.as_posix())
-            args[0] = str(work / "python.exe")
+            args[0] = str(runtime / "python.exe")
+            if "--native-smoke" in sys.argv:
+                import hashlib
+                import native
+                native.check()
+                for source in (native.OC, native.OLLAMA):
+                    target = runtime / source.name
+                    shutil.copyfile(source, target)
+                    with target.open("rb") as binary:
+                        if hashlib.file_digest(binary, "sha256").hexdigest() != native.PINS[source]:
+                            raise ValueError("Staged file mismatch")
+                    print("Testing", target.name, flush=True)
+                    launch(work, sid, [str(target), "--version"])
+                    print("Version command exited successfully", flush=True)
             try:
                 launch(work, sid, args)
             finally:
