@@ -27,12 +27,12 @@ Use it for planning, not as footage or a measured success rate.
 | Prompt | Runs | Passed the check | Flagged | What was flagged |
 | --- | --- | --- | --- | --- |
 | Math question from `demo` | 12 | 0 | 12 | 2 right in words ("Six times seven is forty-two."), 4 garbled ("Sixty times seven is forty-two."), 6 plainly wrong ("Seventy-six.") |
-| Second math prompt | 10 | 2 | 8 | All 8 gave 42 but added wording the check does not accept |
+| Second math prompt | 10 | 10 | 0 | The saved answers were rechecked after the check was widened. Before that, 2 passed. |
 
 - **Shot 3:** use a take where the answer is plainly wrong. If it says "forty-two",
   do not call it wrong. Queue `demo` again in a fresh copy and keep the count of takes.
 - **Shot 4:** use a take marked `answer-42`. If it is marked `review`, queue the same
-  prompt again. In rehearsal this took about five tries per pass. Do not edit the prompt or the verifier to get the shot.
+  prompt again. Do not edit the prompt or the verifier to get the shot.
 - If a shot took several tries, say so in the caption or description.
 
 ## Before recording

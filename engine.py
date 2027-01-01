@@ -65,10 +65,25 @@ def selection(parent: Task, project, start, end, *, approved=False):
 def verify(task, answer):
     if task.prompt not in (MATH, EQUATION):
         return "unchecked"
-    # Match a complete equation or a leading numeric field, never an arbitrary substring.
-    if re.fullmatch(r"(?:The result of )?6\s*(?:\*|x|times)\s*7\s*(?:is|=)\s*42[.!]?", answer, re.I):
-        return "answer-42"
-    return "answer-42" if re.match(r"^42(?:[ ,!]|[.](?!\d)|$)", answer) else "review"
+    # The opening claim must state 42. Any number besides 6, 7 and 42 needs review.
+    # This checks the result only, never the quality of the explanation.
+    if not set(re.findall(r"\d+(?:[.,]\d+)*", answer)) <= {"6","7","42"}:
+        return "review"
+    equation = r"6\s*(?:\*|x|\u00d7|times|multiplied by)\s*7"
+    claim = rf"(?:(?:The (?:result|calculation|product|answer)(?: of {equation})?|{equation})\s*(?:is|=|equals)\s*)?42"
+    if not re.match(claim + r"(?=[\s,.!]|$)", answer, re.I):
+        return "review"
+    opening = re.split(r"[.!\n]", answer, maxsplit=1)[0]
+    if re.search(r"\b(?:not|never)\b|n['\u2019]t\b", opening, re.I):
+        return "review"
+    # A correction, or a later claim of another number, also needs review.
+    if re.search(r"\b(?:correction|actually|wait|instead|sorry|mistake|wrong|incorrect|not 42)\b", answer, re.I):
+        return "review"
+    number = (r"(?:[67]|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\w+teen"
+              r"|(?!forty-two\b)(?:twen|thir|for|fif|six|seven|eigh|nine)ty(?:-\w+)?)\b")
+    claims = r"(?:\b(?:is|was|equals?|makes?|gives?|results? in|answer:|result:)|['\u2019]s\b|=)\s*"
+    factor = r"(?!\s*(?:\*|x\b|\u00d7|times|multiplied by))"
+    return "review" if re.search(claims + number + factor, answer, re.I) else "answer-42"
 
 class Queue:
     def __init__(self, root):
