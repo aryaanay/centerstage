@@ -141,7 +141,61 @@ def check_internal_transport(work, sid, interpreter):
     print("Two children in the same AppContainer exchanged a loopback request and response.")
 
 
+READINESS = r"""
+import os, socket, subprocess, sys, time
+from pathlib import Path
+with socket.socket() as reservation:
+    reservation.bind(("127.0.0.1", 0))
+    address = reservation.getsockname()
+env = dict(os.environ, OLLAMA_HOST="127.0.0.1:" + str(address[1]),
+           OLLAMA_NO_CLOUD="1", OLLAMA_MODELS=str(Path.cwd() / "empty-models"),
+           HOME=str(Path.cwd()))
+proc = subprocess.Popen([sys.argv[1], "serve"], env=env, stdin=subprocess.DEVNULL,
+                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+try:
+    for _ in range(50):
+        time.sleep(.15)
+        if proc.poll() is not None:
+            sys.exit(21)
+        try:
+            with socket.create_connection(address, timeout=1) as client:
+                client.sendall(b"GET /api/version HTTP/1.0\r\nHost: localhost\r\n\r\n")
+                data = client.makefile("rb").read(4096)
+            if b"200 OK" in data and b"0.40.26" in data and proc.poll() is None:
+                break
+            sys.exit(22)
+        except ConnectionRefusedError:
+            continue
+    else:
+        sys.exit(23)
+finally:
+    if proc.poll() is None:
+        proc.kill()
+    proc.wait(timeout=3)
+"""
+
+
+def wait_for_memory(seconds):
+    import native
+    import time
+    if not 0 <= seconds <= 7200:
+        raise ValueError("Wait must be between 0 and 7200 seconds")
+    end = time.monotonic() + seconds
+    while native.free_mb() < 2048:
+        remaining = end - time.monotonic()
+        if remaining <= 0:
+            raise MemoryError("Memory window expired before launch")
+        time.sleep(min(5, remaining))
+
+
 def main():
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--native-smoke", action="store_true")
+    parser.add_argument("--wait", type=int)
+    options = parser.parse_args()
+    if options.wait is not None:
+        wait_for_memory(options.wait)
     with tempfile.TemporaryDirectory() as tmp, socket.socket() as listener:
         root = Path(tmp)
         sibling = root / "protected.txt"
@@ -193,10 +247,11 @@ def main():
                     if relative.parts[0] not in ("site-packages", "test", "idlelib"):
                         archive.write(file, relative.as_posix())
             args[0] = str(runtime / "python.exe")
-            if "--native-smoke" in sys.argv:
+            if options.native_smoke:
                 import hashlib
                 import native
                 native.check()
+                native.fence()
                 for source in (native.OC, native.OLLAMA):
                     target = runtime / source.name
                     shutil.copyfile(source, target)
@@ -206,6 +261,9 @@ def main():
                     print("Testing", target.name, flush=True)
                     launch(work, sid, [str(target), "--version"])
                     print("Version command exited successfully", flush=True)
+                launch(work, sid, [args[0], "-I", "-B", "-c", READINESS,
+                                   str(runtime / native.OLLAMA.name)])
+                print("Ollama version endpoint responded inside AppContainer.", flush=True)
             try:
                 launch(work, sid, args)
             finally:
