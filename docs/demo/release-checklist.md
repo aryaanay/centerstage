@@ -15,7 +15,7 @@ Record first: commit SHA, Windows edition and build, `python --version`, total m
 | Step | Pass when |
 | --- | --- |
 | Download the `dev` zip and extract it | `Open CenterStage.cmd` is in the folder |
-| Run `doctor` before installing anything | It names a missing file |
+| Before installing anything, follow "Try it without the model" in the [walkthrough](walkthrough.md) | Both errors name a missing file and both tasks stay queued |
 | Follow [prerequisites](prerequisites.md) using only its links | No other file or help was needed |
 | Run `doctor` again | `Pinned files present` |
 | Run `python -B -m unittest test_dispatch docs/demo/test_walkthrough.py` | All tests pass |
