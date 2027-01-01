@@ -158,6 +158,17 @@ q.drain(Crash())
                      "It is false that the result of 6 * 7 is 42.", "Some say 42.", ""]:
             self.assertEqual(e.verify(task,text),"review",text)
 
+    def test_later_contradiction(self):
+        task = self.q.get(self.key)
+        for text in ["The result is 42. Correction: the answer is 7.", "42. The answer is 7.",
+                     "42. So it equals 6.", "42. Final answer: 7", "42. Wait, it's 7.",
+                     "42. The answer is seven.", "42. In fact 6 times 7 is forty-one.",
+                     "42. That is wrong.", "42. The answer is not 42.", "42. This gives 7."]:
+            self.assertEqual(e.verify(task,text),"review",text)
+        for text in ["42. The answer is forty-two.", "42. That is 6 times 7.", "42 = 6 * 7",
+                     "42. It is seven times six.", "42. Here the first number is multiplied by 7."]:
+            self.assertEqual(e.verify(task,text),"answer-42",text)
+
     def test_transcript_binding(self):
         sid = "ses_123456789012"
         mid = "msg_test"

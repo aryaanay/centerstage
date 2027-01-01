@@ -74,7 +74,16 @@ def verify(task, answer):
     if not re.match(claim + r"(?=[\s,.!]|$)", answer, re.I):
         return "review"
     opening = re.split(r"[.!\n]", answer, maxsplit=1)[0]
-    return "review" if re.search(r"\b(?:not|never|wrong|incorrect)\b|n['\u2019]t\b", opening, re.I) else "answer-42"
+    if re.search(r"\b(?:not|never)\b|n['\u2019]t\b", opening, re.I):
+        return "review"
+    # A correction, or a later claim of another number, also needs review.
+    if re.search(r"\b(?:correction|actually|wait|instead|sorry|mistake|wrong|incorrect|not 42)\b", answer, re.I):
+        return "review"
+    number = (r"(?:[67]|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\w+teen"
+              r"|(?!forty-two\b)(?:twen|thir|for|fif|six|seven|eigh|nine)ty(?:-\w+)?)\b")
+    claims = r"(?:\b(?:is|was|equals?|makes?|gives?|results? in|answer:|result:)|['\u2019]s\b|=)\s*"
+    factor = r"(?!\s*(?:\*|x\b|\u00d7|times|multiplied by))"
+    return "review" if re.search(claims + number + factor, answer, re.I) else "answer-42"
 
 class Queue:
     def __init__(self, root):
