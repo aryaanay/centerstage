@@ -7,7 +7,7 @@ Run the commands below from this folder in normal Windows PowerShell. A restrict
 The current machine already has the pinned files. For another machine, use the
 [OpenCode release](https://github.com/anomalyco/opencode/releases/tag/v2.6.4)
 Windows x64 zip, verify its signature and extract opencode.exe to
-%LOCALAPPDATA%\Sidequest\OpenCode. Use [Ollama](https://ollama.com/download/windows)
+%LOCALAPPDATA%\Sidequest\OpenCode. Use [Ollama 0.40.26](https://github.com/ollama/ollama/releases/tag/v0.40.26)
 under %LOCALAPPDATA%\Programs\Ollama and run ollama pull qwen2.5:1.5b
 only after approving installation and download. Compare SHA256 with native.PINS.
 A different build needs review before use. No auto-install.

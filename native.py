@@ -27,6 +27,9 @@ PINS = {
 }
 
 def check():
+    runner = OLLAMA.parent / "lib/ollama/llama-server.exe"
+    if not runner.is_file():
+        raise FileNotFoundError("Missing lib/ollama/llama-server.exe. Extract the full Ollama 0.40.26 archive.")
     for path, expected in PINS.items():
         with path.open("rb") as f:
             if hashlib.file_digest(f, "sha256").hexdigest() != expected:

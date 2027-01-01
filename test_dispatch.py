@@ -163,3 +163,16 @@ q.drain(Crash())
         events.pop()
         with self.assertRaises(ValueError):
             parse()
+
+class RuntimeCheck(unittest.TestCase):
+    def test_incomplete_archive(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with patch.object(n, "OLLAMA", root / "ollama.exe"), patch.object(n, "PINS", {}):
+                with self.assertRaisesRegex(FileNotFoundError, "llama-server"):
+                    n.check()
+                runner = root / "lib/ollama/llama-server.exe"
+                runner.parent.mkdir(parents=True)
+                runner.touch()
+                n.check()
