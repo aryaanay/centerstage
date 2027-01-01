@@ -68,7 +68,7 @@ nothing about the Windows launcher, process controls or isolation.
 
 ## Before a packaged download
 
-- Complete part 1 of the [release checklist](release-checklist.md) on clean Windows.
+- Complete part 1 of the [release checklist](https://github.com/aryaanay/centerstage/blob/dev/docs/demo/release-checklist.md) on clean Windows.
 - Decide what to bundle. OpenCode and Ollama carry MIT licenses and the
   model ships with Apache 2.0. The Ollama zip also contains separate notices, including
   llama.cpp and its vendored code. Ship the notices with anything redistributed.
