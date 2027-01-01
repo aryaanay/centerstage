@@ -46,11 +46,11 @@ Tasks run one at a time and stay queued until 2048 MiB is free.
 | --- | --- | --- |
 | Math question | `review` | The answer did not pass the check. Read it before relying on it. |
 | Writing task | `unchecked` | No automatic check exists for writing. |
-| Second math prompt | `review`, sometimes `answer-42` | `answer-42` passed the check. |
+| Second math prompt | `answer-42` | The stated result passed the check. The explanation is not checked. |
 
 The model's wording varies, so your results may differ. `review` does not always mean
-wrong. The check wants 42 in digits in a few accepted forms, so a correct
-"forty-two", or 42 followed by a longer explanation, is flagged too.
+wrong. The answer must open with 42 in digits or the full equation, so a correct
+"forty-two" is flagged too.
 
 ## 4. Inspect and reopen
 

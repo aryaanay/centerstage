@@ -138,6 +138,26 @@ q.drain(Crash())
         for text in ["Sixty-nine.", "142", "42.5", "The result of 6 * 7 is 41."]:
             self.assertEqual(e.verify(task,text),"review")
 
+    def test_answer_with_explanation(self):
+        task = self.q.get(self.key)
+        # Mostly shortened from model answers in a synthetic rehearsal.
+        for text in ["The result of 6 multiplied by 7 is 42.",
+                     "The result is 42. The multiplication of 6 and 7 is straightforward: 6 times 7 equals 42.",
+                     "The result of 6 * 7 is 42. This is obtained by multiplying the two numbers together.",
+                     "The result of 6 multiplied by 7 is 42.\n\nThis does not require any complex calculations.",
+                     "The calculation of 6 * 7 is 42.\n\nAn explanation: here, six 7s together result in 42.",
+                     "The result of 6 multiplied by 7 is 42. This multiplies 6 by 7, which results in 42.",
+                     "42\n\nExplanation: 6 times 7 equals 42.",
+                     "42 because six sevens make 42.",
+                     "6 \u00d7 7 = 42"]:
+            self.assertEqual(e.verify(task,text),"answer-42",text)
+        for text in ["Sixty times seven is forty-two.", "Six times seven is forty-two.",
+                     "42. Actually, 6 times 7 equals 41.", "The result of 6 * 7 is 42.5.",
+                     "The result of 6 * 7 is 42, or 43.", "The result of 60 * 7 is 42.",
+                     "42 is not the answer.", "42 isn't right.", "The result is 42,000.", "42 000",
+                     "It is false that the result of 6 * 7 is 42.", "Some say 42.", ""]:
+            self.assertEqual(e.verify(task,text),"review",text)
+
     def test_transcript_binding(self):
         sid = "ses_123456789012"
         mid = "msg_test"
