@@ -3,6 +3,7 @@ python -B -m unittest portable/test_build_portable.py
 """
 import hashlib
 from pathlib import Path
+import re
 import sys
 import tempfile
 import unittest
@@ -64,6 +65,14 @@ class Portable(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.build()
         self.assertFalse((self.tmp / "out.zip").exists())
+
+    def test_bundled_pages_link_only_to_bundled_files(self):
+        for name in b.APP_FILES:
+            if name.endswith(".md"):
+                page = b.ROOT / name
+                for link in re.findall(r"\]\((?!https?:)([^)#]+)", page.read_text(encoding="utf8")):
+                    target = (page.parent / link).resolve().relative_to(b.ROOT).as_posix()
+                    self.assertIn(target, b.APP_FILES, f"{name} links to {link}")
 
     def test_same_input_gives_the_same_archive(self):
         self.assertEqual(self.build("a.zip").read_bytes(), self.build("b.zip").read_bytes())
