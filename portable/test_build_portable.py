@@ -74,6 +74,27 @@ class Portable(unittest.TestCase):
                     target = (page.parent / link).resolve().relative_to(b.ROOT).as_posix()
                     self.assertIn(target, b.APP_FILES, f"{name} links to {link}")
 
+    def test_existing_output_is_kept(self):
+        (self.tmp / "out.zip").write_text("keep")
+        with self.assertRaises(FileExistsError):
+            self.build()
+        self.assertEqual((self.tmp / "out.zip").read_text(), "keep")
+
+    def test_the_hashed_bytes_are_the_unpacked_bytes(self):
+        # Swap the file on disk straight after the first read.
+        real, runtime = Path.read_bytes, self.runtime
+        def swap(path):
+            data = real(path)
+            if path == runtime:
+                with zipfile.ZipFile(runtime, "w") as z:
+                    z.writestr("swapped.exe", "unreviewed")
+            return data
+        with patch.object(Path, "read_bytes", swap):
+            out = self.build()
+        with zipfile.ZipFile(out) as z:
+            self.assertNotIn("CenterStage/runtime/swapped.exe", z.namelist())
+            self.assertIn("CenterStage/runtime/python.exe", z.namelist())
+
     def test_same_input_gives_the_same_archive(self):
         self.assertEqual(self.build("a.zip").read_bytes(), self.build("b.zip").read_bytes())
 

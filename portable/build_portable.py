@@ -6,6 +6,7 @@ RUNTIME_ZIP is the official embeddable package, downloaded separately from RUNTI
 OpenCode, Ollama and the model are not included.
 """
 import hashlib
+import io
 from pathlib import Path
 import sys
 import zipfile
@@ -32,17 +33,21 @@ def build(runtime, output, app=ROOT):
         raise ValueError("Unreviewed Python runtime")
     files = {name: (app / name).read_bytes() for name in APP_FILES}
     files[LAUNCHER] = launcher(files[LAUNCHER].decode()).encode()
-    with zipfile.ZipFile(runtime) as z:
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
         for name in z.namelist():
             files["runtime/" + name] = z.read(name)
     # The embeddable Python ignores the script folder unless it is listed here.
     files["runtime/python313._pth"] = b"python313.zip\r\n.\r\n..\r\n"
-    with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as z:
+    archive = io.BytesIO()
+    with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as z:
         for name in sorted(files):
             # A fixed timestamp makes the same input give the same archive.
             info = zipfile.ZipInfo("CenterStage/" + name, (2026, 1, 1, 0, 0, 0))
             info.compress_type = zipfile.ZIP_DEFLATED
             z.writestr(info, files[name])
+    # Exclusive mode refuses to replace an existing file.
+    with open(output, "xb") as f:
+        f.write(archive.getvalue())
     return Path(output)
 
 if __name__ == "__main__":

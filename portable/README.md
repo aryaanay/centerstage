@@ -11,8 +11,8 @@ then run this from the repository root with Python 3.13 on any system:
 python -B portable/build_portable.py python-3.13.17-embed-amd64.zip CenterStage-windows-x64.zip
 ```
 
-The build refuses a Python package with a different hash and copies only the files
-it lists. The same input gives the same zip. The launcher in the zip puts the bundled Python
+The build refuses a Python package with a different hash, never overwrites an existing
+file and copies only the files it lists. The same input gives the same zip. The launcher in the zip puts the bundled Python
 first on PATH for its own window. The system PATH does not change.
 
 ## Check on Windows
