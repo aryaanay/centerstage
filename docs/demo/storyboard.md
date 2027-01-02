@@ -18,6 +18,11 @@ Never retype, edit or stage an answer.
 | 6. Reopen, 20 s | Close the terminal, reopen it, `open EQUATION_ID --tui` | "After a restart, the original session is still there. CenterStage matches it to the saved answer before opening it." |
 | 7. Limits and close, 15 s | README limits section, repository URL | "This is a Windows console preview for synthetic prompts. Isolation from the rest of the PC and a desktop app come next." |
 
+**Optional shot, 10 s, just before shot 7:** the desktop preview, with its **Simulation** label in
+frame the whole time and the caption "Design simulation, not the working app". Say: "This
+is the desktop design we're working toward. It uses made-up tasks and runs nothing yet."
+Leave it out if the video runs long. Never cut from it straight to a real result.
+
 ## Getting real takes for shots 3 and 4
 
 The model's answers vary. A rehearsal on December 31, 2026 used the project's queue and
@@ -41,6 +46,7 @@ Use it for planning, not as footage or a measured success rate.
 - Hide notifications, the user name in the prompt, and other windows. Run
   `function prompt { "PS> " }` in PowerShell to shorten the prompt.
 - Check that text is readable at 1080p.
+- Work through the [checklist](release-checklist.md).
 - Record the commit SHA, the time cuts and the number of takes.
 
 ## Credits for the description
