@@ -18,6 +18,8 @@ LAUNCHER = "Open CenterStage.cmd"
 # An explicit list keeps .local history and stray files out of the download.
 APP_FILES = [LAUNCHER, "README.md", "dispatch.py", "engine.py", "native.py",
              "docs/demo/prerequisites.md", "docs/demo/walkthrough.md"]
+# Renamed so the file itself says it is not the working app.
+PREVIEW, PREVIEW_NAME = "preview/index.html", "Desktop preview (simulation).html"
 ANCHOR = 'cd /d "%~dp0" || exit /b 1'
 
 def launcher(text):
@@ -32,6 +34,7 @@ def build(runtime, output, app=ROOT):
     if hashlib.sha256(data).hexdigest() != RUNTIME_SHA256:
         raise ValueError("Unreviewed Python runtime")
     files = {name: (app / name).read_bytes() for name in APP_FILES}
+    files[PREVIEW_NAME] = (app / PREVIEW).read_bytes()
     files[LAUNCHER] = launcher(files[LAUNCHER].decode()).encode()
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         for name in z.namelist():

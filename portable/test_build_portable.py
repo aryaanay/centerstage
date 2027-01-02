@@ -19,7 +19,7 @@ class Portable(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.tmp = Path(tmp.name)
         self.app = self.tmp / "app"
-        for name in b.APP_FILES:
+        for name in [*b.APP_FILES, b.PREVIEW]:
             path = self.app / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes((b.ROOT / name).read_bytes())
@@ -44,8 +44,15 @@ class Portable(unittest.TestCase):
         with zipfile.ZipFile(self.build()) as z:
             names = set(z.namelist())
         runtime = {"python.exe", "python313.zip", "python313._pth", "LICENSE.txt"}
-        self.assertEqual(names, {"CenterStage/" + n for n in b.APP_FILES} |
+        self.assertEqual(names, {"CenterStage/" + n for n in [*b.APP_FILES, b.PREVIEW_NAME]} |
                          {"CenterStage/runtime/" + n for n in runtime})
+
+    def test_preview_is_named_and_labelled_as_a_simulation(self):
+        # Someone opening the zip must not take the design preview for the working app.
+        with zipfile.ZipFile(self.build()) as z:
+            page = z.read("CenterStage/" + b.PREVIEW_NAME).decode()
+        self.assertIn("simulation", b.PREVIEW_NAME)
+        self.assertIn('<span class="sim">Simulation</span>', page)
 
     def test_bundled_python_is_found_first_and_imports_the_app(self):
         with zipfile.ZipFile(self.build()) as z:

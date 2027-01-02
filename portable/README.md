@@ -23,6 +23,8 @@ Use a PC or account without Python on PATH. Extract the zip, then double-click
 - The console opens and `where python` lists `runtime\python.exe` first.
 - `python -B dispatch.py doctor` names a missing runtime, or reports the pinned files.
 - The [walkthrough](../docs/demo/walkthrough.md) works from that window. Skip its Python prerequisite.
+- `Desktop preview (simulation).html` opens in Edge with the Simulation label showing. It is
+  the page from `preview/`, and it is not connected to the console.
 - It works from a folder with a space in its name. Note any SmartScreen warning.
 
 Tasks are saved in `.local` inside the extracted folder, so extract it somewhere writable.
