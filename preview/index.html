@@ -122,7 +122,7 @@ header h1{letter-spacing:-.4px;font-size:16px}
 .sim{margin-left:16px;border:0;border-left:1px solid var(--line);border-radius:0;padding-left:20px;color:#efc795;font-size:12px}
 .slots,.sim-note{font-size:12px}
 nav,main{border:1px solid var(--line);border-radius:18px;box-shadow:inset 0 1px #fff1,0 6px 18px #0002}
-nav{padding:20px 10px;background:linear-gradient(130deg,#cadfff12,transparent 48%),#0f162280;backdrop-filter:blur(24px) saturate(130%)}
+nav{padding:20px 10px;background:linear-gradient(130deg,#cadfff12,transparent 48%),#0f1622cc;backdrop-filter:blur(24px) saturate(130%)}
 nav h2{font-size:16px;color:var(--text);padding:0 10px 16px;letter-spacing:-.3px}
 #search{width:100%;background:#080e184d;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px;color:inherit;padding:8px 12px;margin-bottom:16px}
 #search::placeholder{color:var(--muted)}
@@ -144,7 +144,7 @@ article h3{font-size:13px;color:var(--muted);font-weight:500;margin:30px 0 12px}
 .groups i:nth-child(14n+1),.groups i:nth-child(14n+2),.groups i:nth-child(14n+3),.groups i:nth-child(14n+4),.groups i:nth-child(14n+5),.groups i:nth-child(14n+6),.groups i:nth-child(14n+7){background:#8ee0ce}
 @media(min-width:681px){body{grid-template-columns:clamp(253px,24vw,315px) minmax(0,1fr)}}
 @media(max-width:680px){body{padding:0 8px 8px;grid-template-columns:minmax(0,1fr)}.sim-note,.slots{display:none}.sim{margin-left:auto}article{padding:22px}}
-@media(prefers-reduced-transparency:reduce){nav,main{background:#151b25}#light{display:none}}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){nav,main{background:#151b25;backdrop-filter:none}#light{display:none}}
 </style>
 </head>
 <body>
@@ -160,7 +160,7 @@ article h3{font-size:13px;color:var(--muted);font-weight:500;margin:30px 0 12px}
 </header>
 <nav aria-labelledby="project">
   <h2 id="project">Tasks</h2>
-  <input type="search" id="search" aria-label="Search tasks" placeholder="Search tasks"><p hidden id="none">No matching tasks</p><ul id="list"></ul>
+  <input type="search" id="search" aria-label="Search tasks" placeholder="Search tasks"><p id="none" role="status"></p><ul id="list"></ul>
 </nav>
 <main>
   <article id="detail"><noscript>This preview needs JavaScript.</noscript></article>
@@ -235,7 +235,10 @@ const searchBox = document.getElementById("search");
 function filterTasks(){
   const query = searchBox.value.trim().toLowerCase();
   for(const item of list.children) item.hidden = !item.textContent.toLowerCase().includes(query);
-  document.getElementById("none").hidden = !!list.querySelector("li:not([hidden])");
+  const visible = list.querySelectorAll("li:not([hidden]) .row");
+  const entry = list.querySelector("li:not([hidden]) [aria-current]") || visible[0];
+  for (const row of list.querySelectorAll(".row")) row.tabIndex = row === entry ? 0 : -1;
+  document.getElementById("none").textContent = entry ? "" : "No matching tasks";
 }
 searchBox.addEventListener("input",filterTasks);
 function renderList() {
@@ -249,7 +252,6 @@ function renderList() {
       el("span", { className: "sub", textContent: (task.parent ? "Sidequest, " : "") +
         (task.parent ? summary(task).toLowerCase() : summary(task)) }));
     row.dataset.id = task.id;
-    row.tabIndex = task.id === current ? 0 : -1;
     if (task.id === current) row.setAttribute("aria-current", "true");
     row.addEventListener("click", () => open(task.id));
     return el("li", {}, row);
