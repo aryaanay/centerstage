@@ -39,7 +39,9 @@ sequence is complete and the exported session matches it.
 
 ## What's next
 
-OS-level isolation, then a desktop app that installs without Python or a terminal.
+OS-level isolation, then a desktop app that installs without Python or a terminal. A simulated
+preview of its design is in the repository. It uses made-up tasks and runs nothing.
+_Keep the last two sentences only if the preview is merged._
 
 ## Built with
 

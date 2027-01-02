@@ -16,6 +16,7 @@ Record first: commit SHA, Windows edition and build, `python --version`, total m
 | --- | --- |
 | Download the `dev` zip and extract it | `Open CenterStage.cmd` is in the folder |
 | Before installing anything, follow "Try it without the model" in the [walkthrough](walkthrough.md) | Both errors name a missing file and both tasks stay queued |
+| Open the desktop preview, following the last section of the walkthrough | The Simulation label shows and the Sidequest stays queued |
 | Follow [prerequisites](prerequisites.md) using only its links | No other file or help was needed |
 | Run `doctor` again | `Pinned files present` |
 | Run `python -B -m unittest test_dispatch docs/demo/test_walkthrough.py` | All tests pass |
@@ -46,6 +47,7 @@ Also note how long each task took. The storyboard needs it for time cuts.
 
 ## 4. Before publishing
 
+- [ ] Any desktop preview footage or screenshot shows the Simulation label and says it is a design simulation
 - [ ] No user name, path, notification or private data in any frame
 - [ ] Narration matches what is on screen
 - [ ] Limits are stated: console preview, synthetic prompts, isolation status

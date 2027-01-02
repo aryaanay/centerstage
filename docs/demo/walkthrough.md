@@ -100,3 +100,19 @@ python -B dispatch.py show WRITING_ID
 `doctor` and `run` stop with an error that names a missing file. The second `list` shows both
 tasks still `queued`, so nothing was lost or made up. `show` prints the saved
 history of the cancelled task.
+
+## Look at the desktop preview (simulation)
+
+This page shows the planned desktop design with four made-up tasks. It runs nothing and
+is not connected to the queue above. Do not present it as the working app.
+
+Double-click `Desktop preview (simulation).html` in the portable zip, or
+`preview/index.html` in the source.
+
+1. Check that **Simulation** shows at the top.
+2. Search for `water`, press Tab, then press Enter to open the task.
+3. Clear the search and open "Explain 6 times 7." Choose **Start a Sidequest**, pick a
+   passage, type a question and choose **Add Sidequest**.
+4. The Sidequest joins the list as queued. It never gets an answer.
+
+Closing the page discards everything you typed.
