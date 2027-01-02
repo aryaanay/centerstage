@@ -6,9 +6,10 @@ and closing it discards anything you typed. Do not present it as the working app
 
 To open it, double-click `index.html`. It is one file, so you can copy it anywhere.
 
+- **Search:** type a word, then press Tab to reach a matching task. Clear the field to see all tasks.
 - **Tasks:** click a task, or use the arrow keys, Home and End.
-- **Sidequest:** select part of an answer and choose **Ask about selection**. With the
-  keyboard, choose **Ask about this answer** and pick a passage from the list.
+- **Sidequest:** select part of an answer and choose **Start Sidequest from selection**. With the
+  keyboard, choose **Start a Sidequest** and pick a passage from the list.
 - **Narrow windows:** tasks and details become separate views. Enter opens a task and Escape goes back.
 
 If you change `fixtures/workspace.json`, copy it into the `workspace` block in `index.html`.
