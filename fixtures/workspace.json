@@ -1,0 +1,11 @@
+{
+  "mode": "simulation",
+  "project": "Study desk",
+  "localSlots": 1,
+  "tasks": [
+    {"id":"demo-1","prompt":"Explain 6 times 7.","status":"finished","verification":"answer-42","answer":"42. Six groups of seven make 42."},
+    {"id":"demo-2","prompt":"Write a study reminder.","status":"finished","verification":"unchecked","answer":"Review your notes before dinner."},
+    {"id":"demo-3","prompt":"Summarize the water cycle.","status":"running","verification":"unchecked"},
+    {"id":"demo-4","prompt":"Suggest three review questions.","status":"queued","verification":"unchecked"}
+  ]
+}
