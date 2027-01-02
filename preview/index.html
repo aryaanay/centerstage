@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>CenterStage (simulation)</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --desk-a: #b9cbe0; --desk-b: #cfd6dc; --desk-c: #a9c4c4;
+  --glass: rgba(246, 248, 250, .72); --glass-solid: #eceff2;
+  --pane: #fdfdfe; --inset: #f2f4f6;
+  --text: #1b1f24; --muted: #55606c; --line: rgba(20, 30, 45, .14);
+  --accent: #0a5bc4; --on-accent: #fff; --hover: rgba(20, 30, 45, .07);
+  --good: #17693a; --warn: #8a4b00; --mark: #cfe2fb; --focus: #0a5bc4;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --desk-a: #1e2f45; --desk-b: #23282e; --desk-c: #1b3a3c;
+    --glass: rgba(36, 40, 46, .72); --glass-solid: #262a30;
+    --pane: #1b1d21; --inset: #25282d;
+    --text: #eceef1; --muted: #a8b1bb; --line: rgba(255, 255, 255, .14);
+    --accent: #2b6fd6; --on-accent: #fff; --hover: rgba(255, 255, 255, .08);
+    --good: #7fd29c; --warn: #f0b667; --mark: #274a78; --focus: #7fb0ff;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: grid; grid-template: 44px minmax(0, 1fr) / 300px minmax(0, 1fr);
+  font: 14px/1.45 "Segoe UI Variable Text", "Segoe UI", -apple-system, system-ui, sans-serif;
+  color: var(--text);
+  background: linear-gradient(135deg, var(--desk-a), var(--desk-b) 55%, var(--desk-c)) fixed;
+}
+h1, h2, h3, p, ul, dl, dd, blockquote { margin: 0; padding: 0; }
+ul { list-style: none; }
+button, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+header, nav { background: var(--glass); backdrop-filter: blur(28px) saturate(1.5); }
+header {
+  grid-column: 1 / -1; display: flex; align-items: center; gap: 12px;
+  padding: 0 16px; border-bottom: 1px solid var(--line);
+}
+header h1 { font-size: 14px; font-weight: 600; }
+.sim { border: 1px solid currentColor; border-radius: 5px; padding: 1px 7px; font-size: 13px; font-weight: 600; color: var(--warn); white-space: nowrap; }
+.sim-note, .slots { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.slots { margin-left: auto; font-variant-numeric: tabular-nums; }
+
+nav { overflow-y: auto; padding: 12px 8px; border-right: 1px solid var(--line); }
+nav h2 { font-size: 13px; font-weight: 600; color: var(--muted); padding: 0 10px 6px; }
+.row {
+  display: grid; grid-template-columns: 16px minmax(0, 1fr); column-gap: 10px;
+  width: 100%; padding: 8px 10px; border: 0; border-radius: 7px;
+  background: none; text-align: left; cursor: default;
+}
+.row:hover { background: var(--hover); }
+.row[aria-current] { background: var(--accent); color: var(--on-accent); }
+.row:focus-visible { outline-offset: -2px; }
+.row[aria-current]:focus-visible { outline-color: var(--on-accent); outline-offset: -4px; }
+.row.child { padding-left: 36px; }
+.row .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .sub { grid-column: 2; font-size: 13px; color: var(--muted); }
+.row[aria-current] .sub { color: inherit; }
+.icon { width: 16px; height: 16px; margin-top: 2px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.icon.running { animation: turn 1.6s linear infinite; }
+@keyframes turn { to { transform: rotate(1turn); } }
+
+main { overflow-y: auto; background: var(--pane); }
+article { max-width: 720px; padding: 28px 32px 48px; }
+article h2 { font-size: 20px; line-height: 1.3; font-weight: 600; text-wrap: balance; overflow-wrap: anywhere; }
+article h2:focus { outline: none; }
+article h3 { font-size: 14px; font-weight: 600; margin: 28px 0 8px; }
+.facts { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 6px 12px; margin-top: 16px; }
+.facts dt { color: var(--muted); }
+.good { color: var(--good); } .warn { color: var(--warn); }
+.answer { font-size: 16px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.answer::selection, .answer *::selection { background: var(--mark); color: var(--text); }
+mark { background: var(--mark); color: inherit; border-radius: 3px; }
+.empty { color: var(--muted); }
+.button { min-height: 32px; padding: 4px 13px; border: 1px solid var(--line); border-radius: 7px; background: var(--inset); cursor: default; }
+.button:hover { background: var(--hover); }
+.button.main { background: var(--accent); border-color: transparent; color: var(--on-accent); }
+.button.main:hover { filter: brightness(1.08); }
+#ask { margin-top: 14px; }
+.back { margin-bottom: 16px; display: none; }
+
+.side { margin-top: 20px; padding-left: 16px; border-left: 2px solid var(--accent); }
+.side blockquote { color: var(--muted); overflow-wrap: anywhere; }
+.side p { margin-top: 6px; overflow-wrap: anywhere; }
+form label { display: block; margin: 12px 0 4px; font-weight: 600; }
+form select, form textarea { width: 100%; padding: 7px 9px; border: 1px solid var(--muted); border-radius: 7px; background: var(--pane); }
+form textarea { min-height: 64px; resize: vertical; }
+.note { font-size: 13px; color: var(--muted); }
+.error { color: var(--warn); }
+.actions { display: flex; gap: 8px; margin-top: 12px; }
+
+@media (max-width: 860px) { .sim-note { display: none; } }
+@media (max-width: 680px) {
+  body { grid-template-columns: minmax(0, 1fr); }
+  nav { border-right: 0; }
+  main, body.detail nav { display: none; }
+  body.detail main { display: block; }
+  .back { display: inline-block; }
+  article { padding: 16px 16px 40px; }
+}
+@media (max-width: 420px) { .slots { display: none; } }
+@supports not (backdrop-filter: blur(1px)) { header, nav { background: var(--glass-solid); } }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  header, nav { background: var(--glass-solid); backdrop-filter: none; }
+}
+@media (prefers-reduced-motion: reduce) { .icon.running { animation: none; } }
+@media (forced-colors: active) { .row[aria-current] { outline: 2px solid Highlight; outline-offset: -2px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>CenterStage</h1>
+  <span class="sim">Simulation</span>
+  <span class="sim-note">Sample data. Nothing runs or is saved.</span>
+  <span class="slots" id="slots"></span>
+</header>
+<nav aria-labelledby="project">
+  <h2 id="project">Tasks</h2>
+  <ul id="list"></ul>
+</nav>
+<main>
+  <article id="detail"><noscript>This preview needs JavaScript.</noscript></article>
+</main>
+<p id="status" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>
+
+<script type="application/json" id="workspace">
+{
+  "mode": "simulation",
+  "project": "Study desk",
+  "localSlots": 1,
+  "tasks": [
+    {"id":"demo-1","prompt":"Explain 6 times 7.","status":"finished","verification":"answer-42","answer":"42. Six groups of seven make 42."},
+    {"id":"demo-2","prompt":"Write a study reminder.","status":"finished","verification":"unchecked","answer":"Review your notes before dinner."},
+    {"id":"demo-3","prompt":"Summarize the water cycle.","status":"running","verification":"unchecked"},
+    {"id":"demo-4","prompt":"Suggest three review questions.","status":"queued","verification":"unchecked"}
+  ]
+}
+</script>
+<script>
+"use strict";
+const data = JSON.parse(document.getElementById("workspace").textContent);
+const tasks = data.tasks;
+const list = document.getElementById("list");
+const detail = document.getElementById("detail");
+const narrow = matchMedia("(max-width: 680px)");
+let current = tasks[0].id;
+let passage = null;   // Text chosen for the open Sidequest form, or null when closed.
+
+const STATUS = {
+  finished: ["Finished", "M8 1.8a6.2 6.2 0 100 12.4A6.2 6.2 0 008 1.8"],
+  running: ["Running", "M8 1.8a6.2 6.2 0 106.2 6.2"],
+  queued: ["Queued", "M8 4.6V8l2.3 1.5M8 1.8a6.2 6.2 0 100 12.4A6.2 6.2 0 008 1.8"],
+  failed: ["Failed", "M8 4.8v3.8M8 11.1v.1M8 1.8a6.2 6.2 0 100 12.4A6.2 6.2 0 008 1.8"],
+  needs_attention: ["Needs attention", "M8 4.8v3.8M8 11.1v.1M8 1.8a6.2 6.2 0 100 12.4A6.2 6.2 0 008 1.8"],
+  cancelled: ["Cancelled", "M5 8h6M8 1.8a6.2 6.2 0 100 12.4A6.2 6.2 0 008 1.8"]
+};
+// Only a passed check earns a tick. Finishing is not the same as being right.
+const RESULT = { "answer-42": "M5 8.2l2.1 2.1L11.2 6", review: "M8 4.8v3.8M8 11.1v.1", unchecked: "" };
+const CHECK = {
+  "answer-42": ["Passed", "Passed. The answer states 42.", "good"],
+  review: ["Needs review", "Needs review. The answer did not pass its check.", "warn"],
+  unchecked: ["Not checked", "Not checked. There is no automatic check for this task.", ""]
+};
+
+function el(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+}
+function icon({ status, verification }) {
+  const ns = document.getElementById("detail").namespaceURI.replace("1999/xhtml", "2000/svg");
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 16 16");
+  svg.setAttribute("class", "icon " + status);
+  svg.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS(ns, "path");
+  path.setAttribute("d", STATUS[status][1] + (status === "finished" ? RESULT[verification] : ""));
+  svg.append(path);
+  return svg;
+}
+const byId = id => tasks.find(task => task.id === id);
+const ordered = () => tasks.filter(task => !task.parent)
+  .flatMap(task => [task, ...tasks.filter(side => side.parent === task.id)]);
+
+function summary(task) {
+  const status = STATUS[task.status][0];
+  return task.status === "finished" ? status + ", " + CHECK[task.verification][0].toLowerCase() : status;
+}
+
+function renderList() {
+  document.getElementById("project").textContent = data.project;
+  const running = tasks.filter(task => task.status === "running").length;
+  document.getElementById("slots").textContent = `${running} of ${data.localSlots} local slot in use`;
+  list.replaceChildren(...ordered().map(task => {
+    const row = el("button", { className: task.parent ? "row child" : "row", type: "button" },
+      icon(task),
+      el("span", { className: "name", textContent: task.prompt }),
+      el("span", { className: "sub", textContent: (task.parent ? "Sidequest, " : "") +
+        (task.parent ? summary(task).toLowerCase() : summary(task)) }));
+    row.dataset.id = task.id;
+    row.tabIndex = task.id === current ? 0 : -1;
+    if (task.id === current) row.setAttribute("aria-current", "true");
+    row.addEventListener("click", () => open(task.id));
+    return el("li", {}, row);
+  }));
+}
+
+function answerNode(task) {
+  const node = el("p", { className: "answer", id: "answer" });
+  const start = passage && passage !== task.answer ? task.answer.indexOf(passage) : -1;
+  if (start < 0) node.textContent = task.answer;
+  else node.append(task.answer.slice(0, start), el("mark", { textContent: passage }),
+    task.answer.slice(start + passage.length));
+  return node;
+}
+
+function selected() {
+  const answer = document.getElementById("answer");
+  const selection = getSelection();
+  if (!answer || !selection.rangeCount || selection.isCollapsed) return "";
+  const range = selection.getRangeAt(0);
+  return answer.contains(range.startContainer) && answer.contains(range.endContainer)
+    ? selection.toString().trim() : "";
+}
+
+function form(task) {
+  // The list gives keyboard users the same choice as a mouse selection.
+  const parts = task.answer.match(/[^.!?]+[.!?]*/g).map(part => part.trim()).filter(Boolean);
+  const choices = [...new Set([task.answer, ...parts, passage])];
+  const select = el("select", { id: "passage" }, ...choices.map(text =>
+    el("option", { value: text, selected: text === passage,
+      textContent: text === task.answer ? "Whole answer" : text })));
+  select.addEventListener("change", () => {
+    passage = select.value;
+    document.getElementById("answer").replaceWith(answerNode(task));
+  });
+  const question = el("textarea", { id: "question", maxLength: 300 });
+  const error = el("p", { className: "error", id: "error", hidden: true, textContent: "Enter a question first." });
+  question.setAttribute("aria-describedby", "error note");
+  question.addEventListener("input", () => { error.hidden = true; });
+  const node = el("form", { className: "side" },
+    el("label", { htmlFor: "passage", textContent: "About" }), select,
+    el("label", { htmlFor: "question", textContent: "Your question" }), question, error,
+    el("p", { className: "note", id: "note", textContent: "Adds a simulated task. No model will answer it." }),
+    el("div", { className: "actions" },
+      el("button", { className: "button main", type: "submit", textContent: "Add Sidequest" }),
+      el("button", { className: "button", type: "button", textContent: "Cancel", onclick: close })));
+  node.addEventListener("submit", event => {
+    event.preventDefault();
+    const prompt = question.value.trim();
+    error.hidden = Boolean(prompt);
+    if (!prompt) return question.focus();
+    tasks.push({ id: "side-" + tasks.length, parent: task.id, quote: passage, prompt,
+      status: "queued", verification: "unchecked" });
+    passage = null;
+    render();
+    document.getElementById("ask").focus();
+    document.getElementById("status").textContent = "Sidequest added to the simulated queue.";
+  });
+  return node;
+}
+
+function close() {
+  passage = null;
+  renderDetail();
+  document.getElementById("ask").focus();
+}
+
+function renderDetail() {
+  const task = byId(current);
+  const heading = el("h2", { id: "title", tabIndex: -1, textContent: task.prompt });
+  const facts = el("dl", { className: "facts" },
+    el("dt", { textContent: "Status" }), el("dd", { textContent: STATUS[task.status][0] }));
+  if (task.status === "finished") facts.append(el("dt", { textContent: "Check" }),
+    el("dd", { className: CHECK[task.verification][2], textContent: CHECK[task.verification][1] }));
+  if (task.parent) facts.append(el("dt", { textContent: "From" }), el("dd", { textContent: byId(task.parent).prompt }),
+    el("dt", { textContent: "About" }), el("dd", { textContent: task.quote }));
+  const back = el("button", { className: "button back", type: "button", textContent: "Back to tasks", onclick: leave });
+  detail.replaceChildren(back, heading, facts, el("h3", { textContent: "Answer" }));
+  if (!task.answer) {
+    detail.append(el("p", { className: "empty", textContent: task.parent
+      ? "No answer. Simulated Sidequests never run."
+      : task.status === "running" ? "No answer yet. This task is shown as running."
+      : "No answer yet. This task is waiting for the local slot." }));
+    return;
+  }
+  detail.append(answerNode(task));
+  if (passage) detail.append(form(task));
+  else {
+    const ask = el("button", { className: "button", type: "button", id: "ask", textContent: "Ask about this answer" });
+    ask.addEventListener("mousedown", event => event.preventDefault());
+    ask.addEventListener("click", () => {
+      passage = selected() || task.answer;
+      renderDetail();
+      document.getElementById("question").focus();
+    });
+    detail.append(ask);
+  }
+  const sides = tasks.filter(side => side.parent === task.id);
+  if (sides.length) detail.append(el("h3", { textContent: "Sidequests" }), ...sides.map(side =>
+    el("div", { className: "side" }, el("blockquote", { textContent: side.quote }),
+      el("p", { textContent: side.prompt }),
+      el("p", { className: "note", textContent: "Queued in the simulation" }))));
+}
+
+function render() { renderList(); renderDetail(); }
+function open(id, focus = true) {
+  current = id;
+  passage = null;
+  render();
+  document.querySelector("main").scrollTop = 0;
+  if (narrow.matches) {
+    document.body.classList.add("detail");
+    document.getElementById("title").focus();
+  } else if (focus) list.querySelector("[aria-current]").focus();
+}
+function leave() {
+  document.body.classList.remove("detail");
+  list.querySelector("[aria-current]").focus();
+}
+
+list.addEventListener("keydown", event => {
+  const rows = [...list.querySelectorAll(".row")];
+  const at = rows.indexOf(document.activeElement);
+  const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: rows.length - 1 }[event.key];
+  if (to === undefined || !rows[to]) return;
+  event.preventDefault();
+  // A narrow window shows one pane, so arrows move the focus and Enter opens the task.
+  if (narrow.matches) rows[to].focus(); else open(rows[to].dataset.id);
+});
+document.addEventListener("keydown", event => {
+  if (event.key !== "Escape") return;
+  if (passage) close();
+  else if (narrow.matches && document.body.classList.contains("detail")) leave();
+});
+document.addEventListener("selectionchange", () => {
+  const ask = document.getElementById("ask");
+  if (ask) ask.textContent = selected() ? "Ask about selection" : "Ask about this answer";
+});
+render();
+</script>
+</body>
+</html>
